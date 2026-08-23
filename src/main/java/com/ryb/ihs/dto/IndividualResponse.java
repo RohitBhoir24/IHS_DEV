@@ -4,6 +4,8 @@ import com.ryb.ihs.model.Individual;
 import lombok.Builder;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 @Builder
 public class IndividualResponse {
@@ -15,6 +17,7 @@ public class IndividualResponse {
     private String city;
     private String state;
     private String zip;
+    private List<ApplicationSummaryResponse> applications;
 
     public static IndividualResponse from(Individual individual) {
         return IndividualResponse.builder()
@@ -26,6 +29,9 @@ public class IndividualResponse {
                 .city(individual.getCity())
                 .state(individual.getState())
                 .zip(individual.getZip())
+                .applications(individual.getApplications().stream()
+                    .map(ApplicationSummaryResponse::from)
+                    .toList())
                 .build();
     }
 }

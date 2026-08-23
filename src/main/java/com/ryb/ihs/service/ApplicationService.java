@@ -11,7 +11,9 @@ import com.ryb.ihs.model.UserRole;
 import com.ryb.ihs.repository.ApplicationRepository;
 import com.ryb.ihs.repository.IndividualRepository;
 import com.ryb.ihs.repository.UserRepository;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -30,6 +32,18 @@ public class ApplicationService {
     private final ApplicationRepository applicationRepository;
     private final IndividualRepository individualRepository;
     private final UserRepository userRepository;
+    private final JdbcTemplate jdbcTemplate;
+
+    @PostConstruct
+    void createApplicationNumberSequence() {
+        jdbcTemplate.execute("CREATE SEQUENCE IF NOT EXISTS application_number_seq START WITH 1 INCREMENT BY 1");
+        jdbcTemplate.execute("UPDATE ar_application SET app_num = 'A' || LPAD(id::text, 4, '0') WHERE app_num IS NULL");
+        Long highestNumber = jdbcTemplate.queryForObject(
+                "SELECT COALESCE(MAX(CAST(SUBSTRING(app_num, 2) AS BIGINT)), 0) FROM ar_application",
+                Long.class);
+        jdbcTemplate.execute("SELECT setval('application_number_seq', " + Math.max(highestNumber, 1L) + ")");
+        jdbcTemplate.execute("ALTER TABLE ar_application ALTER COLUMN app_num SET NOT NULL");
+    }
 
     public ApplicationResponse create(ApplicationRequest request) {
         User currentUser = currentUser();
@@ -41,12 +55,17 @@ public class ApplicationService {
         }
 
         Application application = new Application();
+        application.setApplicationNumber(nextApplicationNumber());
         application.setIndividual(individual);
         application.setPrograms(normalizePrograms(request.getPrograms()));
         application.setAssignedWorkerId(worker.getId());
         application.setCreateUserId(currentUser.getId());
         application.setUpdateUserId(currentUser.getId());
         return ApplicationResponse.from(applicationRepository.save(application));
+    }
+
+    private String nextApplicationNumber() {
+        return String.format("A%04d", applicationRepository.nextApplicationNumber());
     }
 
     public List<IndividualResponse> searchIndividuals(String query) {

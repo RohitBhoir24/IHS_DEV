@@ -12,6 +12,7 @@ import java.util.List;
 @Builder
 public class ApplicationResponse {
     private Long id;
+    private String applicationNumber;
     private IndividualResponse applicant;
     private List<String> programs;
     private Long assignedWorkerId;
@@ -21,6 +22,7 @@ public class ApplicationResponse {
     public static ApplicationResponse from(Application application) {
         return ApplicationResponse.builder()
                 .id(application.getId())
+            .applicationNumber(application.getApplicationNumber())
                 .applicant(IndividualResponse.from(application.getIndividual()))
                 .programs(Arrays.asList(application.getPrograms().split(",")))
                 .assignedWorkerId(application.getAssignedWorkerId())

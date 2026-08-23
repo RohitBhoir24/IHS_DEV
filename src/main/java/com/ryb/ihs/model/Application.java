@@ -20,6 +20,9 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class Application extends AuditableEntity {
 
+    @Column(name = "APP_NUM", unique = true, length = 20)
+    private String applicationNumber;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "INDIVIDUAL_ID", nullable = false)
     private Individual individual;
