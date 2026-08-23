@@ -1,0 +1,7 @@
+package com.ryb.ihs.repository;
+
+import com.ryb.ihs.model.Region;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface RegionRepository extends JpaRepository<Region, Long> {
+}

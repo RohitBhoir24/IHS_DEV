@@ -36,6 +36,10 @@ public class User {
     @Column(nullable = false)
     @Builder.Default
     private Boolean isActive = true;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "OFFICE_ID")
+    private Office office;
     
     @Column(name = "created_at")
     private LocalDateTime createdAt;
